@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv/
+venv/
+
+# Local environment
+.env
+
+# Tokenized datasets and trained weights — not source.
+data/**
+!data/.gitkeep
+checkpoints/**
+!checkpoints/.gitkeep
+models/**/*.pt
+models/**/*.pt.tmp
+!models/**/.gitkeep
+!models/README.md
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store

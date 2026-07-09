@@ -1,0 +1,83 @@
+[project]
+name = "savana"
+version = "0.1.0"
+description = "A Recurrent-Depth Transformer small language model for local training and experimentation."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Hyena Industries" }]
+keywords = [
+    "language model",
+    "transformer",
+    "recurrent depth transformer",
+    "looped transformer",
+    "mixture of experts",
+    "small language model",
+]
+dependencies = [
+    "torch>=2.4.0",
+    "transformers>=4.40.0",
+    "datasets>=2.18.0",
+    "numpy>=1.24",
+    "pydantic>=2.5",
+    "pydantic-settings>=2.1",
+    "loguru>=0.7.0",
+    "rich>=13.0",
+]
+
+[project.optional-dependencies]
+# Flash Attention 2: optional, hard to build on Windows. Install manually if
+# you want it (`uv pip install flash-attn`); leaving it out is fine and the
+# GQA attention path falls back to manual SDPA.
+flash = ["flash-attn>=2.8.3"]
+
+# PEP 735 dependency groups. The `dev` group is installed by default by
+# `uv sync` (skip with `uv sync --no-dev`). Use this for tools needed in
+# the venv (test runner, linter) rather than `optional-dependencies` so
+# `uv run pytest` resolves to the venv pytest, not a stray system one.
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "black>=23.0",
+    "ruff>=0.5.0",
+]
+
+[project.urls]
+Homepage = "https://hyena-industries.com"
+
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project.scripts]
+savana = "app.main:main"
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+# -----------------------------------------------------------------------------
+# uv: route torch to the PyTorch CUDA 12.4 index so `uv sync` installs the
+# GPU build directly. Without this, uv would pull the CPU wheel from PyPI.
+#
+# To switch to CUDA 12.1 (older drivers), change the URL to
+# https://download.pytorch.org/whl/cu121.
+#
+# To install a CPU-only build (CI, machines without a GPU), drop or comment
+# out the `[tool.uv.sources]` block before running `uv sync`.
+# -----------------------------------------------------------------------------
+
+[[tool.uv.index]]
+name = "pytorch-cu124"
+url = "https://download.pytorch.org/whl/cu124"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cu124" }
+
+[tool.ruff]
+line-length = 88
+target-version = "py310"
+
+[tool.black]
+line-length = 88
+target-version = ["py310"]
