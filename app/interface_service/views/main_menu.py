@@ -9,6 +9,7 @@ from rich.prompt import Prompt
 
 from app.config import AppSettings
 from app.interface_service.views.discover import find_runs
+from app.model_service import list_variants
 
 
 _CHOICES = {"1": "chat", "2": "train", "3": "resume", "4": "quit"}
@@ -18,7 +19,8 @@ def _status_line(settings: AppSettings) -> str:
     runs = find_runs(settings)
     if not runs:
         return "[meta]No trained models on disk yet.[/]"
-    sizes = sorted({r.size for r in runs})
+    order = list_variants()
+    sizes = sorted({r.size for r in runs}, key=order.index)
     return f"[meta]Trained on disk · {', '.join(sizes)}[/]"
 
 

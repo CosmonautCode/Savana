@@ -70,7 +70,9 @@ def prepare_alpaca(
             truncated += 1
             continue
         if len(response_ids) > budget:
-            response_ids = response_ids[:budget]
+            # Truncate the response text but keep the terminator, otherwise the
+            # model never learns to stop on long answers.
+            response_ids = response_ids[: budget - 1] + [eot]
             truncated += 1
 
         input_ids = prompt_ids + response_ids

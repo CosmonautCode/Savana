@@ -44,7 +44,9 @@ class LoRAAdapter(nn.Module):
     def __init__(self, dim: int, rank: int, max_loops: int):
         super().__init__()
         self.down = nn.Linear(dim, rank, bias=False)
-        self.B = nn.Parameter(torch.randn(rank, dim) * 0.02)
+        # Zero-init the up-projection so the adapter is a no-op at init (standard
+        # LoRA); otherwise it injects random noise into the recurrent state.
+        self.B = nn.Parameter(torch.zeros(rank, dim))
         self.scale = nn.Embedding(max_loops, rank)
 
     def forward(self, x: torch.Tensor, loop_t: int) -> torch.Tensor:
@@ -156,5 +158,13 @@ class RecurrentBlock(nn.Module):
 
             if halted.all() and kv_cache is None:
                 break
+
+        # ACT remainder: tokens that never crossed the threshold within n_loops
+        # get their leftover weight assigned to the final state, so every token's
+        # halting weights sum to 1 (otherwise they are silently under-weighted).
+        still_running = ~halted
+        if still_running.any():
+            remainder = (1.0 - cumulative_p).clamp(min=0)
+            h_out = h_out + (remainder * still_running.float()).unsqueeze(-1) * h
 
         return h_out

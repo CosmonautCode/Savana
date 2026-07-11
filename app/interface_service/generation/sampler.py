@@ -34,5 +34,6 @@ def generate_text(
             n_loops=n_loops,
             temperature=temperature,
             top_k=top_k,
+            eos_token_id=loaded.tokenizer.eos_token_id,
         )
     return loaded.tokenizer.decode(out[0].tolist())

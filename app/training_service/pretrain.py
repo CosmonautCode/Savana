@@ -48,11 +48,19 @@ class PretrainTrainer:
             f"| loops {cfg.max_loop_iters} | seq {settings.TRAIN.SEQ_LEN}"
         )
 
+        # Weight-decay only 2-D matrices; leave norms/biases (1-D) undecayed.
+        decay, no_decay = [], []
+        for p in self.model.parameters():
+            if not p.requires_grad:
+                continue
+            (decay if p.dim() >= 2 else no_decay).append(p)
         self.optimizer = torch.optim.AdamW(
-            self.model.parameters(),
+            [
+                {"params": decay, "weight_decay": settings.TRAIN.WEIGHT_DECAY},
+                {"params": no_decay, "weight_decay": 0.0},
+            ],
             lr=settings.TRAIN.LEARNING_RATE,
             betas=(settings.TRAIN.BETA1, settings.TRAIN.BETA2),
-            weight_decay=settings.TRAIN.WEIGHT_DECAY,
             fused=(self.device.type == "cuda"),
         )
 
@@ -125,6 +133,7 @@ class PretrainTrainer:
             out = self.model.generate(
                 x, max_new_tokens=80, n_loops=n_loops,
                 temperature=0.8, top_k=40,
+                eos_token_id=self.tokenizer.eos_token_id,
             )
         self.model.train()
         return self.tokenizer.decode(out[0].tolist())

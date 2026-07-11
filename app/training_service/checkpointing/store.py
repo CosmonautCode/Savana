@@ -61,7 +61,10 @@ def save_ckpt(
     )
     tmp_path.replace(final_path)
 
-    for old in list_ckpts(ckpt_dir)[:-keep_last]:
+    # Always retain at least the checkpoint just written (keep_last <= 0 would
+    # otherwise select the whole list for deletion).
+    keep = max(keep_last, 1)
+    for old in list_ckpts(ckpt_dir)[:-keep]:
         try:
             old.unlink()
         except OSError as exc:
@@ -82,7 +85,10 @@ def load_latest(
         return 0
     latest = ckpts[-1]
     logger.info(f"Resuming from {latest}")
-    state = torch.load(latest, map_location="cpu", weights_only=False)
+    from app.model_service.config import ModelConfig
+
+    torch.serialization.add_safe_globals([ModelConfig])
+    state = torch.load(latest, map_location="cpu", weights_only=True)
     model.load_state_dict(state["model"])
     if optimizer is not None and "optimizer" in state:
         optimizer.load_state_dict(state["optimizer"])

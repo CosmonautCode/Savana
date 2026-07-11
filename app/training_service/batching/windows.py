@@ -26,6 +26,12 @@ def sample_window(
     logits[t] with token t+1.
     """
     max_start = len(data) - seq_len - 1
+    if max_start <= 0:
+        raise ValueError(
+            f"Dataset has {len(data):,} tokens but needs more than {seq_len + 1:,} "
+            f"to sample a window (seq_len={seq_len}). Prepare more data or lower "
+            "SEQ_LEN."
+        )
     starts = np.random.randint(0, max_start, size=(batch_size,))
     x = np.stack([data[s : s + seq_len].astype(np.int64) for s in starts])
     return torch.from_numpy(x).to(device, non_blocking=True)

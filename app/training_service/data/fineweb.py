@@ -44,6 +44,11 @@ def prepare_fineweb_edu(
         return train_path, val_path
 
     eot = tokenizer.eos_token_id
+    if tokenizer.vocab_size >= 2**16:
+        raise ValueError(
+            f"uint16 token storage requires a vocab under 65536, but the "
+            f"tokenizer vocab is {tokenizer.vocab_size}. Widen the bin dtype."
+        )
     logger.info(f"Streaming {hf_id} ({name}), target {target_tokens:,} tokens")
     ds = load_dataset(hf_id, name=name, split="train", streaming=True)
 

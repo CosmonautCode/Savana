@@ -15,8 +15,12 @@ class RMSNorm(nn.Module):
         self.weight = nn.Parameter(torch.ones(dim))
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        rms = x.pow(2).mean(-1, keepdim=True).add(self.eps).rsqrt()
-        return x * rms * self.weight
+        # Compute the normalization statistic in float32 for stability under
+        # bf16/fp16, then cast back to the input dtype.
+        dtype = x.dtype
+        xf = x.float()
+        rms = xf.pow(2).mean(-1, keepdim=True).add(self.eps).rsqrt()
+        return (xf * rms).to(dtype) * self.weight
 
 
 def precompute_rope_freqs(

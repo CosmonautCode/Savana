@@ -95,10 +95,21 @@ class SavanaModel(nn.Module):
         n_loops: int = 8,
         temperature: float = 1.0,
         top_k: int = 50,
+        eos_token_id: int | None = None,
     ) -> torch.Tensor:
-        """Autoregressive generation with KV caching."""
+        """Autoregressive generation with KV caching.
+
+        `temperature <= 0` selects greedily (argmax). `top_k` is clamped to the
+        vocabulary size. When `eos_token_id` is given, generation stops early
+        once every sequence in the batch has emitted it.
+        """
         kv_cache: dict = {}
         prompt_len = input_ids.shape[1]
+        greedy = temperature <= 0.0
+        k = min(top_k, self.head.weight.shape[0]) if top_k > 0 else 0
+        finished = torch.zeros(
+            input_ids.shape[0], dtype=torch.bool, device=input_ids.device
+        )
         for step in range(max_new_tokens):
             if step == 0:
                 cur_ids = input_ids
@@ -109,13 +120,21 @@ class SavanaModel(nn.Module):
             logits = self.forward(
                 cur_ids, n_loops=n_loops, kv_cache=kv_cache, start_pos=start_pos
             )
-            logits = logits[:, -1, :] / temperature
-            if top_k > 0:
-                v, _ = logits.topk(top_k)
-                logits[logits < v[:, -1:]] = float("-inf")
-            probs = F.softmax(logits, dim=-1)
-            next_tok = torch.multinomial(probs, num_samples=1)
+            logits = logits[:, -1, :]
+            if greedy:
+                next_tok = logits.argmax(dim=-1, keepdim=True)
+            else:
+                logits = logits / temperature
+                if k > 0:
+                    v, _ = logits.topk(k)
+                    logits[logits < v[:, -1:]] = float("-inf")
+                probs = F.softmax(logits, dim=-1)
+                next_tok = torch.multinomial(probs, num_samples=1)
             input_ids = torch.cat([input_ids, next_tok], dim=1)
+            if eos_token_id is not None:
+                finished = finished | (next_tok.squeeze(-1) == eos_token_id)
+                if bool(finished.all()):
+                    break
         return input_ids
 
     def num_parameters(self) -> int:

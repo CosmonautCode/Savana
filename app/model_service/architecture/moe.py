@@ -38,6 +38,9 @@ class MoEFFN(nn.Module):
 
         self.router = nn.Linear(cfg.dim, cfg.n_experts, bias=False)
         self.register_buffer("router_bias", torch.zeros(cfg.n_experts))
+        # Aux-loss-free load balancing (DeepSeek-V3): nudge the selection bias
+        # toward under-used experts each training step. Inference is a no-op.
+        self.bias_update_rate = 1e-3
 
         self.routed_experts = nn.ModuleList(
             [Expert(cfg.dim, cfg.expert_dim) for _ in range(cfg.n_experts)]
@@ -58,6 +61,16 @@ class MoEFFN(nn.Module):
         _, topk_idx = (logits + self.router_bias).topk(self.topk, dim=-1)
         topk_scores = scores.gather(-1, topk_idx)
         topk_scores = topk_scores / topk_scores.sum(dim=-1, keepdim=True)
+
+        if self.training:
+            with torch.no_grad():
+                counts = torch.bincount(
+                    topk_idx.reshape(-1), minlength=self.n_experts
+                ).to(self.router_bias.dtype)
+                load = counts / counts.sum().clamp(min=1)
+                self.router_bias += self.bias_update_rate * (
+                    1.0 / self.n_experts - load
+                )
 
         out = torch.zeros_like(flat)
         for i in range(self.topk):

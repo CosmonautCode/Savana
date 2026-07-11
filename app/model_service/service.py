@@ -23,7 +23,7 @@ class ModelService:
         """ModelConfig for the current size with vocab and seq_len applied."""
         cfg = get_variant(self.settings.SIZE)
         cfg.vocab_size = self.tokenizer().vocab_size
-        cfg.max_seq_len = self.settings.TRAIN.SEQ_LEN
+        cfg.max_seq_len = max(cfg.max_seq_len, self.settings.TRAIN.SEQ_LEN)
         return cfg
 
     def build_model(self) -> tuple[SavanaModel, SavanaTokenizer, ModelConfig]:
@@ -31,7 +31,7 @@ class ModelService:
         tokenizer = self.tokenizer()
         cfg = get_variant(self.settings.SIZE)
         cfg.vocab_size = tokenizer.vocab_size
-        cfg.max_seq_len = self.settings.TRAIN.SEQ_LEN
+        cfg.max_seq_len = max(cfg.max_seq_len, self.settings.TRAIN.SEQ_LEN)
         return SavanaModel(cfg), tokenizer, cfg
 
     @staticmethod

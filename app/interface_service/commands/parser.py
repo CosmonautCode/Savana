@@ -29,22 +29,34 @@ class ChatState:
 
 
 def _cmd_loops(state: ChatState, arg: str) -> str:
-    state.n_loops = int(arg)
+    n = int(arg)
+    if n < 1:
+        return "n_loops must be >= 1"
+    state.n_loops = n
     return f"n_loops = {state.n_loops}"
 
 
 def _cmd_temp(state: ChatState, arg: str) -> str:
-    state.temperature = float(arg)
+    t = float(arg)
+    if t <= 0:
+        return "temperature must be > 0 (try 0.1 for near-greedy sampling)"
+    state.temperature = t
     return f"temperature = {state.temperature}"
 
 
 def _cmd_topk(state: ChatState, arg: str) -> str:
-    state.top_k = int(arg)
+    k = int(arg)
+    if k < 0:
+        return "top_k must be >= 0 (0 disables top-k)"
+    state.top_k = k
     return f"top_k = {state.top_k}"
 
 
 def _cmd_tokens(state: ChatState, arg: str) -> str:
-    state.max_new_tokens = int(arg)
+    n = int(arg)
+    if n < 1:
+        return "max_new_tokens must be >= 1"
+    state.max_new_tokens = n
     return f"max_new_tokens = {state.max_new_tokens}"
 
 

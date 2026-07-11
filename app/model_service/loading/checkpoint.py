@@ -44,7 +44,10 @@ def load_checkpoint(
     path = Path(path)
 
     logger.info(f"Loading checkpoint: {path}")
-    state = torch.load(path, map_location="cpu", weights_only=False)
+    # ModelConfig is the only non-tensor payload; allow-list it so the load can
+    # stay on the safe `weights_only=True` path instead of unpickling freely.
+    torch.serialization.add_safe_globals([ModelConfig])
+    state = torch.load(path, map_location="cpu", weights_only=True)
     cfg: ModelConfig = state["cfg"]
     tokenizer_id = state.get("tokenizer_id", "gpt2")
 

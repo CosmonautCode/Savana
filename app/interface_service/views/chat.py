@@ -31,8 +31,8 @@ def run(console: Console, settings: AppSettings) -> None:
     console.print("[help]Loading model…[/]")
     try:
         loaded = load_checkpoint(ckpt_dir=ckpt_dir)
-    except FileNotFoundError as exc:
-        console.print(f"[fail]{exc}[/]")
+    except Exception as exc:
+        console.print(f"[fail]Could not load checkpoint: {exc}[/]")
         console.input("[muted]Press enter to return to menu[/] ")
         return
 
@@ -72,13 +72,18 @@ def run(console: Console, settings: AppSettings) -> None:
         prompt = (
             template.format_prompt(line) if state.use_chat_template else line
         )
-        with console.status("[muted]thinking…[/]", spinner="dots"):
-            full = generate_text(
-                loaded, prompt=prompt,
-                n_loops=state.n_loops,
-                max_new_tokens=state.max_new_tokens,
-                temperature=state.temperature, top_k=state.top_k,
-            )
+        try:
+            with console.status("[muted]thinking…[/]", spinner="dots"):
+                full = generate_text(
+                    loaded, prompt=prompt,
+                    n_loops=state.n_loops,
+                    max_new_tokens=state.max_new_tokens,
+                    temperature=state.temperature, top_k=state.top_k,
+                )
+        except KeyboardInterrupt:
+            console.print("[muted]cancelled[/]")
+            console.print()
+            continue
         if state.use_chat_template:
             marker = template.assistant_prefix
             idx = full.rfind(marker)

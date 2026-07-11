@@ -43,3 +43,29 @@ class ModelConfig:
     rope_theta: float = 10_000.0
     lora_rank: int = 16
     dropout: float = 0.0
+
+    def __post_init__(self) -> None:
+        """Validate a freshly-built config. (Pickle skips this on checkpoint load.)"""
+        if self.dim % self.n_heads != 0:
+            raise ValueError(
+                f"dim ({self.dim}) must be divisible by n_heads ({self.n_heads})."
+            )
+        if self.n_experts_per_tok > self.n_experts:
+            raise ValueError(
+                f"n_experts_per_tok ({self.n_experts_per_tok}) cannot exceed "
+                f"n_experts ({self.n_experts})."
+            )
+        if self.attn_type not in ("gqa", "mla"):
+            raise ValueError(
+                f"attn_type must be 'gqa' or 'mla', got {self.attn_type!r}."
+            )
+        if self.attn_type == "gqa":
+            if self.n_heads % self.n_kv_heads != 0:
+                raise ValueError(
+                    f"n_heads ({self.n_heads}) must be divisible by n_kv_heads "
+                    f"({self.n_kv_heads}) for GQA."
+                )
+            if (self.dim // self.n_heads) % 2 != 0:
+                raise ValueError("head_dim (dim // n_heads) must be even for RoPE.")
+        elif self.qk_rope_head_dim % 2 != 0:
+            raise ValueError("qk_rope_head_dim must be even for RoPE.")

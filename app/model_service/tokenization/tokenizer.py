@@ -14,7 +14,9 @@ class SavanaTokenizer:
 
     @property
     def vocab_size(self) -> int:
-        return self._tokenizer.vocab_size
+        # len() includes any added special tokens; vocab_size alone omits them,
+        # which would under-size the model embedding for non-gpt2 tokenizers.
+        return len(self._tokenizer)
 
     @property
     def eos_token_id(self) -> int:

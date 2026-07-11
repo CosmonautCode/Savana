@@ -27,6 +27,12 @@ class SFTTrainer:
 
     def __init__(self, settings: AppSettings):
         self.settings = settings
+        if settings.SFT.SEQ_LEN < settings.DATA.SFT_MAX_LEN:
+            raise ValueError(
+                f"SFT.SEQ_LEN ({settings.SFT.SEQ_LEN}) must be >= "
+                f"DATA.SFT_MAX_LEN ({settings.DATA.SFT_MAX_LEN}); otherwise the "
+                "collator can truncate away the response and leave empty labels."
+            )
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
         if self.device.type != "cuda":
             logger.warning("No CUDA detected. SFT on CPU will be slow.")
@@ -146,6 +152,7 @@ class SFTTrainer:
             out = self.model.generate(
                 x, max_new_tokens=80, n_loops=n_loops,
                 temperature=0.8, top_k=40,
+                eos_token_id=self.tokenizer.eos_token_id,
             )
         self.model.train()
         full = self.tokenizer.decode(out[0].tolist())

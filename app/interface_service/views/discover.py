@@ -23,10 +23,13 @@ class RunSummary:
 def _scan_stage(stage_dir: Path) -> tuple[int, int, Path | None]:
     if not stage_dir.is_dir():
         return 0, 0, None
-    ckpts = sorted(stage_dir.glob("step_*.pt"))
+    ckpts = [
+        p for p in stage_dir.glob("step_*.pt")
+        if p.stem.removeprefix("step_").isdigit()
+    ]
     if not ckpts:
         return 0, 0, None
-    latest = ckpts[-1]
+    latest = max(ckpts, key=lambda p: int(p.stem.removeprefix("step_")))
     step = int(latest.stem.removeprefix("step_"))
     return step, len(ckpts), latest
 
@@ -37,8 +40,10 @@ def find_runs(settings: AppSettings) -> list[RunSummary]:
     models_dir = settings.PATHS.MODELS_DIR
     if not models_dir.exists():
         return runs
-    for size_dir in sorted(models_dir.iterdir()):
-        if not size_dir.is_dir() or size_dir.name not in list_variants():
+    # Iterate in registry order (smallest -> largest) rather than lexicographic.
+    for name in list_variants():
+        size_dir = models_dir / name
+        if not size_dir.is_dir():
             continue
         for stage in ("pretrain", "sft"):
             step, count, latest = _scan_stage(size_dir / stage)
