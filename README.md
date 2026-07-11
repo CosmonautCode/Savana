@@ -34,51 +34,8 @@ Savana/
 │   ├── main.py                         # CLI entry point (registered as `savana`)
 │   ├── config.py                       # centralised pydantic-settings
 │   ├── interface_service/              # Rich TUI (menus, chat, train wizard)
-│   │   ├── service.py
-│   │   ├── commands/
-│   │   │   └── parser.py               # slash-command parser
-│   │   ├── generation/
-│   │   │   └── sampler.py              # inference sampler for the chat view
-│   │   └── views/
-│   │       ├── theme.py
-│   │       ├── main_menu.py
-│   │       ├── chat.py
-│   │       ├── train_setup.py
-│   │       ├── training_run.py
-│   │       ├── resume_picker.py
-│   │       └── discover.py
 │   ├── model_service/                  # architecture, tokenisation, variants
-│   │   ├── service.py                  # public facade (build_model, tokenizer)
-│   │   ├── config.py                   # ModelConfig dataclass
-│   │   ├── architecture/               # nn.Module building blocks
-│   │   │   ├── model.py
-│   │   │   ├── transformer.py
-│   │   │   ├── recurrent.py
-│   │   │   ├── attention.py
-│   │   │   ├── attention_gqa.py
-│   │   │   ├── attention_mla.py
-│   │   │   ├── moe.py
-│   │   │   └── primitives.py
-│   │   ├── tokenization/
-│   │   │   └── tokenizer.py            # GPT-2 BPE wrapper
-│   │   ├── loading/
-│   │   │   └── checkpoint.py           # checkpoint loading for inference
-│   │   └── variants/
-│   │       └── registry.py             # eight ModelConfig presets
 │   └── training_service/               # pretraining, SFT, dataset prep
-│       ├── service.py                  # TrainingService facade
-│       ├── pretrain.py                 # pretraining loop
-│       ├── sft.py                      # supervised fine-tuning loop
-│       ├── data/                       # wikipedia, fineweb_edu, alpaca, chat template
-│       ├── loss/
-│       │   └── next_token.py           # next-token cross-entropy with shift
-│       ├── optimization/
-│       │   └── schedule.py             # warmup plus cosine schedule
-│       ├── checkpointing/
-│       │   └── store.py                # save and resume
-│       └── batching/
-│           ├── windows.py              # pretrain sequence windows
-│           └── collate.py              # SFT collator
 ├── docs/                               # technical docs (01_overview, 02_install, ...)
 ├── models/                             # trained .pt files, one folder per size
 ├── data/                               # tokenised corpora
