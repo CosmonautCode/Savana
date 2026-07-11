@@ -2,7 +2,7 @@
 
 [![Python](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
-[![Status](https://img.shields.io/badge/status-active-brightgreen.svg)](https://github.com/hyena-industries/savana)
+![Status](https://img.shields.io/badge/status-active-brightgreen.svg)
 [![Made with UV](https://img.shields.io/badge/made%20with-uv-ff69b4.svg)](https://github.com/astral-sh/uv)
 
 A **Recurrent-Depth Transformer (RDT)** small language model for local training and experimentation on a single consumer GPU. Savana is built with **[PyTorch](https://pytorch.org/)**, uses **[uv](https://github.com/astral-sh/uv)** for dependency management, and drives a **[Rich](https://github.com/Textualize/rich)** TUI for chat, training, and resume workflows. Tokenisation runs through the **GPT-2 BPE** tokeniser via **[transformers](https://github.com/huggingface/transformers)**. One CLI (`uv run savana`) and one settings file (`app/config.py`) cover the full pretrain, SFT, and chat pipeline across eight registered size variants.

@@ -1,8 +1,7 @@
-"""Brand palette for the Hyena Industries Savana interface, as a Rich Theme.
+"""Brand palette for the Savana interface, as a Rich Theme.
 
-Hex values come from `Hyena-Industries-Website/design.md`. They map onto
-named styles so view code references intent (`[brand]`, `[meta]`, `[ok]`)
-rather than hardcoded hex.
+Hex values map onto named styles so view code references intent
+(`[brand]`, `[meta]`, `[ok]`) rather than hardcoded hex.
 """
 
 from __future__ import annotations

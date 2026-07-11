@@ -26,7 +26,6 @@ def show(console: Console, settings: AppSettings) -> str:
     """Render the menu and return one of: chat, train, resume, quit."""
     console.clear()
     body = Group(
-        Align.center("[eyebrow]HYENA INDUSTRIES[/]"),
         Align.center("[brand]Savana[/]"),
         Align.center("[help]Recurrent-Depth Transformer[/]"),
         "",

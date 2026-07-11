@@ -5,7 +5,6 @@ description = "A Recurrent-Depth Transformer small language model for local trai
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
-authors = [{ name = "Hyena Industries" }]
 keywords = [
     "language model",
     "transformer",
@@ -41,9 +40,6 @@ dev = [
     "black>=23.0",
     "ruff>=0.5.0",
 ]
-
-[project.urls]
-Homepage = "https://hyena-industries.com"
 
 [build-system]
 requires = ["setuptools>=68", "wheel"]
